@@ -1,8 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import React, { useState } from 'react'
 
 const CreatePost = () => {
     const [ title, setTitle ] = useState('');
+    const queryClient = useQueryClient();
 
     const createPost = async (newPost: any )=>{
         const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
@@ -19,7 +20,22 @@ const CreatePost = () => {
 
     }
 
-    const { mutate } = useMutation({ mutationFn: createPost})
+    const { mutate } = useMutation({ mutationFn: createPost, onSuccess: (data)=>{
+        console.log('Post created successfully:', data);
+        // Invalidate and refetch
+        queryClient.invalidateQueries({ queryKey: ['todos'] });
+        setTitle('');
+
+    },
+    onMutate: async( newPost )=>{
+        await queryClient.cancelQueries(['todos']);
+        
+        console.log('Creating post...');
+    }
+    , onError: (error)=>{
+        console.error('Error creating post:', error);
+    }
+    });
 
     const handleSubmit =(e)=>{
         e.preventDefault()
