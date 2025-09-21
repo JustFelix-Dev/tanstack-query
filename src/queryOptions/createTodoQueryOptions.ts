@@ -4,6 +4,10 @@ export const createToDoQueryOptions = ( id:number ) => {
     return queryOptions({
         queryKey: ["todos", id],
         queryFn: ()=> getTodos(id), 
+        staleTime: 1000 * 60, // 1 minute
+        retry: 1,
+        refetchOnWindowFocus: false,
+        // enabled: !!id,
               })
 }
 
