@@ -24,7 +24,7 @@ const Posts = () => {
        Welcome to Tanstack Query!
     </div>
     <div className='read-the-docs'>
-     { isFetching ? "Loading..." : JSON.stringify(data?.slice(0,10))}
+     { isFetching ? "Loading..." : JSON.stringify(data)}
     </div>
       <button onClick={()=> setId((prev)=> prev + 1)}>Increment ID</button>
   </>

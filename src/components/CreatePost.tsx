@@ -20,20 +20,24 @@ const CreatePost = () => {
 
     }
 
-    const { mutate } = useMutation({ mutationFn: createPost, onSuccess: (data)=>{
-        console.log('Post created successfully:', data);
-        // Invalidate and refetch
-        queryClient.invalidateQueries({ queryKey: ['todos'] });
-        setTitle('');
+    const { mutate } = useMutation({ mutationFn: createPost,
+    //      onSuccess: (data)=>{
+    //     console.log('Post created successfully:', data);
+    //     // Invalidate and refetch
+    //     queryClient.invalidateQueries({ queryKey: ['todos'] });
+    //     setTitle('');
 
-    },
+    // },
     onMutate: async( newPost )=>{
         await queryClient.cancelQueries(['todos']);
-        
+        const  previousData = queryClient.getQueryData(['todos']);
+        queryClient.setQueryData(['todos'], (oldData: any )=> [...(oldData || []), { id: Date.now(), ...newPost }]);
+        return { previousData };
         console.log('Creating post...');
     }
-    , onError: (error)=>{
+    , onError: (error, newPost, context )=>{
         console.error('Error creating post:', error);
+        queryClient.setQueryData(['todos'], context?.previousData);
     }
     });
 
